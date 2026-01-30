@@ -1,0 +1,47 @@
+{
+    "ROM_PATH": "pokemon.gb",            
+    "STATE_PATH": null,    
+    "LOG_FILE": "game_agent.log",      
+    "EMULATION_MODE": "turn_based",
+    "EMULATION_SPEED": 1,
+    "CONTINUOUS_ANALYSIS_INTERVAL": 1.0,
+    "STARTUP_FRAMES": 900,
+    "MIN_FRAMES_BETWEEN_TURNS": 180, 
+    "ENABLE_WRAPPER": false,           
+    "ENABLE_SOUND": false,             
+    "MAX_HISTORY_MESSAGES": 15,
+    "MAX_SCREENSHOTS": 4,              
+    "CUSTOM_INSTRUCTIONS": "",         
+    
+    "MODEL_DEFAULTS": {
+      "MODEL": "claude-sonnet-4-5-20250929",
+      "THINKING": true,
+      "DYNAMIC_THINKING": true,
+      "EFFICIENT_TOOLS": true,
+      "MAX_TOKENS": 4096,
+      "THINKING_BUDGET": 1600
+    },
+
+    "RATE_LIMITS": {
+      "RPM": 50,
+      "INPUT_TPM": 50000,
+      "OUTPUT_TPM": 10000
+    },
+
+    "REDIS_LOGS": {
+      "ENABLED": true,
+      "HOST": "localhost",
+      "PORT": 6379,
+      "DB": 0,
+      "PASSWORD": "",
+      "KEY": "claude_player:logs"
+    },
+
+    "ACTION": {
+    },
+    
+    "SUMMARY": {
+      "INITIAL_SUMMARY": true,
+      "SUMMARY_INTERVAL": 15
+    }
+  }
