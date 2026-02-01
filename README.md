@@ -1,170 +1,221 @@
-# Claude Player
+<div align="center">
 
-An AI-powered game playing agent using Claude and PyBoy
+# 🎮 ClaudePlayer
 
-![Game Screenshot](image.png)
+### 🤖 An AI-powered Game Boy agent that plays games autonomously using Claude's vision
 
-[![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/downloads/release/python-31012/)
-[![PyBoy](https://img.shields.io/badge/emulator-PyBoy-green.svg)](https://github.com/Baekalfen/PyBoy)
-[![Claude](https://img.shields.io/badge/AI-Claude%203.7-purple.svg)](https://anthropic.com/claude)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Anthropic Claude](https://img.shields.io/badge/Claude-Anthropic-CC785C?style=for-the-badge&logo=anthropic&logoColor=white)](https://anthropic.com)
+[![Game Boy](https://img.shields.io/badge/Game%20Boy-Emulator-6DB33F?style=for-the-badge&logo=nintendo&logoColor=white)](#)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](#)
 
-## Overview
+<br/>
 
-Claude Player is an AI agent that lets Claude play Game Boy games through the PyBoy emulator. The agent observes game frames, makes strategic decisions, and controls the emulator through button inputs.
+<img src="https://img.shields.io/badge/STATUS-EXPERIMENTAL-red?style=flat-square" alt="status"/>
 
-I have been working on this project for a while, and have been meaning to clean it up and release it, and with the release of Claude 3.7 (especially given their semi official https://www.twitch.tv/claudeplayspokemon stream of a similar project), I thought it was a good time to do so.
+*Claude sees the screen. Claude thinks. Claude plays.*
 
-I've taken some imspiration from their official implementation by adding additional memory tools and summarisation, however mine differs in that I don't have any coordinate based movement helpers: it is purely button based. Additionally, the emulator only ticks when the AI sends inputs, so it is not running at real time speed. 
+</div>
 
-## Features
+---
 
-- **AI-Powered Gameplay**: Uses Claude 3.7 to analyze game frames and determine optimal actions
-- **Dual Emulation Modes**:
-  - **Turn-based**: Emulator only advances when AI sends inputs (default)
-  - **Continuous**: Real-time gameplay with periodic AI analysis
-- **Memory System**: Short-term and long-term memory to maintain game context
-- **Automatic Summarization**: Periodically generates game progress summaries
-- **Tool-Based Control**: Structured tools for game interaction and state management
-- **Screenshot Capture**: Automatically saves frames for analysis and debugging
+## 🧠 What is this?
 
-## Requirements
+ClaudePlayer connects a **Game Boy emulator** ([PyBoy](https://github.com/Baekalfen/PyBoy)) to **Claude's vision API**, creating an autonomous agent that can analyze game screenshots, reason about game state, and send controller inputs — all in real time.
+
+It was built to play **Pokémon Red/Blue**, but the architecture is game-agnostic.
+
+### ✨ Key Features
+
+| | Feature | Description |
+|---|---------|-------------|
+| 👁️ | **Vision-driven gameplay** | Claude sees actual game screenshots and decides what to do |
+| 🧠 | **Extended thinking** | Uses Claude's chain-of-thought reasoning for complex decisions |
+| 💾 | **Structured memory** | Tracks items, NPCs, locations, quests, and game mechanics |
+| ⏯️ | **Two play modes** | Turn-based (methodical) or continuous (real-time) |
+| 📊 | **Rate limiting** | Built-in sliding window rate limiter for API calls |
+| 📝 | **Auto-summarization** | Periodically compresses game history to maintain context |
+| 🔧 | **Tool system** | Extensible decorator-based tool registry |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
 
 - Python 3.10+
-- PyBoy emulator
-- Anthropic API key
-- Game Boy ROM files
-- Optional: Saved state files
+- An [Anthropic API key](https://console.anthropic.com/)
+- A Game Boy ROM file (`.gb`)
+- [Pipenv](https://pipenv.pypa.io/)
 
-## Installation
+### ⚡ Installation
 
-1. Clone the repository:
-   ```
-   git clone https://github.com/jmurth1234/claude-player.git
-   cd claude-player
-   ```
+```bash
+# Clone the repo
+git clone https://github.com/your-username/ClaudePlayer.git
+cd ClaudePlayer
 
-2. Install dependencies using Pipenv (recommended):
-   ```
-   pipenv install
-   ```
-   
-3. Create a `.env` file with your Anthropic API key:
-   ```
-   ANTHROPIC_API_KEY=your_api_key_here
-   ```
+# Install dependencies
+pipenv install
 
-4. Place your Game Boy ROM file in the project directory
+# Set up your API key
+echo "ANTHROPIC_API_KEY=your-key-here" > .env
+```
 
-## Configuration
+### 🕹️ Usage
 
-Configuration is loaded from `config.json` (created automatically on first run if not found). The settings are structured to avoid duplication between different modes. You can customize Claude's behavior by adding custom instructions that will be injected into the system prompt.
+```bash
+# Place your ROM in the project directory, then:
+pipenv run python play.py
 
-```json
+# Or with a custom config:
+pipenv run python play.py --config my_config.json
+```
+
+---
+
+## ⚙️ Configuration
+
+All settings live in `config.json`:
+
+```jsonc
 {
-  "ROM_PATH": "gold.gbc",            // Path to the Game Boy ROM file
-  "STATE_PATH": "gold.gbc.state",    // Optional path to a saved state (null for none)
-  "LOG_FILE": "game_agent.log",      // Path to the log file
-  "EMULATION_MODE": "turn_based",    // "turn_based" or "continuous"
-  "EMULATION_SPEED": 1,              // Emulation speed multiplier
-  "CONTINUOUS_ANALYSIS_INTERVAL": 1.0, // Analysis frequency in seconds (continuous mode)
-  "ENABLE_WRAPPER": false,           // Whether to enable the PyBoy game wrapper
-  "ENABLE_SOUND": false,             // Whether to enable sound (continuous mode only)
-  "MAX_HISTORY_MESSAGES": 30,        // Max messages kept in context window
-  "MAX_SCREENSHOTS": 5,              // Max recent screenshots kept in chat history
-  "CUSTOM_INSTRUCTIONS": "",         // Custom instructions injected into Claude's system prompt
-  
-  // Default settings for all model modes - inherited by ACTION and SUMMARY if not overridden
+  "ROM_PATH": "pokemon.gb",         // 📁 Path to your ROM
+  "EMULATION_MODE": "turn_based",   // ⏯️ "turn_based" or "continuous"
+  "EMULATION_SPEED": 1,             // ⚡ Speed multiplier
+  "ENABLE_SOUND": false,            // 🔊 Audio (continuous mode only)
+
   "MODEL_DEFAULTS": {
-    "MODEL": "claude-3-7-sonnet-20250219", // Claude model version
-    "THINKING": true,                // Whether to enable Claude's thinking mode
-    "DYNAMIC_THINKING": false,       // Whether to allow Claude to toggle thinking on/off dynamically
-    "EFFICIENT_TOOLS": true,         // Whether to use token-efficient-tools beta
-    "MAX_TOKENS": 20000,             // Maximum tokens for Claude's response
-    "THINKING_BUDGET": 16000         // Maximum tokens for Claude's thinking
+    "MODEL": "claude-sonnet-4-5-20250929",
+    "THINKING": true,               // 🧠 Extended thinking
+    "MAX_TOKENS": 4096,
+    "THINKING_BUDGET": 1600
   },
-  
-  // Action mode settings (inherits from MODEL_DEFAULTS)
-  "ACTION": {
-    // Override MODEL_DEFAULTS settings here if needed
-  },
-  
-  // Summary mode settings (inherits from MODEL_DEFAULTS)
-  "SUMMARY": {
-    "INITIAL_SUMMARY": false,        // Generate a summary on first turn
-    "SUMMARY_INTERVAL": 30           // Generate summary every N turns
-    // Other MODEL_DEFAULTS can be overridden here
+
+  "RATE_LIMITS": {
+    "RPM": 50,                      // 🔄 Requests per minute
+    "INPUT_TPM": 50000,             // 📥 Input tokens per minute
+    "OUTPUT_TPM": 10000             // 📤 Output tokens per minute
   }
 }
 ```
 
-You can customize these settings by:
-1. Editing the generated `config.json` file directly
-2. Creating your own configuration file and specifying it with:
-   ```
-   python play.py --config my_config.json
-   ```
+---
 
-## Usage
+## 🏗️ Architecture
 
-1. Activate the Pipenv environment:
-   ```
-   pipenv shell
-   ```
+```
+┌─────────────────────────────────────────────┐
+│                  GameAgent                   │
+│          (Main Orchestrator Loop)            │
+├──────────┬──────────┬───────────┬───────────┤
+│ 🖥️       │ 🤖       │ 🧰        │ 💾        │
+│ PyBoy    │ Claude   │ Tool      │ Game      │
+│ Emulator │ Interface│ Registry  │ State     │
+│          │          │           │ & Memory  │
+└──────────┴──────────┴───────────┴───────────┘
+```
 
-2. Run the agent:
-   ```
-   python play.py
-   ```
+### 📂 Project Structure
 
-   Or specify a custom configuration file:
-   ```
-   python play.py --config my_config.json
-   ```
+```
+ClaudePlayer/
+├── 🎮 play.py                    # Entry point
+├── ⚙️ config.json                 # Runtime configuration
+├── 📦 Pipfile                     # Dependencies
+├── 🛠️ emu_setup.py                # Save state utility
+└── 🧩 claude_player/
+    ├── main.py                   # CLI entry point
+    ├── agent/
+    │   ├── game_agent.py         # 🎯 Core game loop
+    │   └── summary_generator.py  # 📝 Context summarization
+    ├── config/
+    │   ├── config_loader.py      # JSON config loading
+    │   └── config_class.py       # Config type definitions
+    ├── state/
+    │   └── game_state.py         # 💾 Memory & state tracking
+    ├── interface/
+    │   └── claude_interface.py   # 🤖 Claude API + rate limiting
+    ├── tools/
+    │   ├── tool_registry.py      # 🧰 Tool decorator system
+    │   └── tool_setup.py         # Tool definitions
+    └── utils/
+        ├── game_utils.py         # 🎮 Input parsing & screenshots
+        ├── memory_reader.py      # 🔍 ROM memory access
+        ├── stats_sender.py       # 📊 Redis logging
+        ├── message_utils.py      # API response processing
+        └── console_printer.py    # 🖨️ Rich terminal output
+```
 
-3. For setting up a saved state, you can use the included utility script:
-   ```
-   python emu_setup.py
-   ```
-   This script runs the emulator to help you create a saved state that you can reference in your configuration.
+---
 
-## Game Controls
+## 🎯 How It Works
 
-The agent uses a structured notation for game inputs:
+1. **📸 Capture** — PyBoy renders a frame and a screenshot is taken
+2. **📡 Send** — The screenshot + game state is sent to Claude
+3. **🧠 Think** — Claude analyzes the screen with extended thinking
+4. **🛠️ Act** — Claude calls tools: `send_inputs`, memory operations, etc.
+5. **🔁 Repeat** — Results feed back into the next turn
 
-- **Single Press**: `A` (press A once)
-- **Hold**: `A2` (hold A for 2 ticks)
-- **Simultaneous**: `AB` (press A and B together)
-- **Wait**: `W` or `W2` (wait for 1 or 2 ticks)
-- **Sequence**: `R2 A U3` (right for 2 ticks, A once, up for 3 ticks)
+### 🎮 Input Notation
 
-Available buttons: `U` (Up), `D` (Down), `L` (Left), `R` (Right), `A`, `B`, `S` (Start), `X` (Select), `W` (Wait)
+The agent uses a compact notation for button presses:
 
-## Tool System
+| Code | Button | Example |
+|------|--------|---------|
+| `U` | Up | `U5` = Up for 5 frames |
+| `D` | Down | `D3` = Down for 3 frames |
+| `L` | Left | `L2` = Left for 2 frames |
+| `R` | Right | `R10` = Right for 10 frames |
+| `A` | A Button | `A2` = A for 2 frames |
+| `B` | B Button | `B1` = B for 1 frame |
+| `S` | Start | `S2` = Start for 2 frames |
+| `E` | Select | `E1` = Select for 1 frame |
 
-The AI uses several tools to interact with the game:
+**Example:** `R5 U2 A2` = Move right 5 frames, up 2 frames, press A for 2 frames
 
-- `send_inputs`: Send button sequences
-- `set_game`: Identify the current game
-- `set_current_goal`: Set the current gameplay objective
-- `add_to_memory`: Store important information
-- `remove_from_memory`: Remove outdated information
-- `update_memory_item`: Update existing memory items
-- `toggle_thinking`: Dynamically enable or disable thinking capabilities (when both THINKING and DYNAMIC_THINKING are enabled)
+---
 
-## Debugging
+## 🧰 Available Agent Tools
 
-- Game frames are saved to `./frames/{timestamp}/`
-- Detailed logs are written to `game_agent.log`
+| Tool | Description |
+|------|-------------|
+| `send_inputs` | 🎮 Send button sequences to the emulator |
+| `set_game` | 🏷️ Identify the current game |
+| `set_current_goal` | 🎯 Update the current gameplay objective |
+| `add_to_memory` | 💾 Store info (items, NPCs, locations, quests) |
+| `remove_from_memory` | 🗑️ Remove a memory entry |
+| `update_memory_item` | ✏️ Update an existing memory entry |
+| `toggle_thinking` | 🧠 Toggle extended thinking on/off |
 
-## Contributing
+---
 
-Contributions welcome! Please feel free to submit a Pull Request.
+## 📊 Optional: Redis Logging
 
-## License
+Enable real-time stats streaming to Redis for monitoring:
 
-[MIT License](LICENSE)
+```json
+{
+  "REDIS_LOGS": {
+    "ENABLED": true,
+    "HOST": "localhost",
+    "PORT": 6379
+  }
+}
+```
 
-## Acknowledgments
+---
 
-- Anthropic for the Claude AI model
-- PyBoy developers for the Game Boy emulator
+## 📄 License
+
+MIT
+
+---
+
+<div align="center">
+
+*Built with* 🤖 *Claude and* ❤️
+
+**[⬆ Back to top](#-claudeplayer)**
+
+</div>
