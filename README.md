@@ -8,7 +8,7 @@
 [![Anthropic Claude](https://img.shields.io/badge/Claude-Anthropic-CC785C?style=for-the-badge&logo=anthropic&logoColor=white)](https://anthropic.com)
 [![Game Boy](https://img.shields.io/badge/Game%20Boy-Emulator-6DB33F?style=for-the-badge&logo=nintendo&logoColor=white)](#)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](#)
-[![CI](https://img.shields.io/github/actions/workflow/status/your-username/ClaudePlayer/ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/your-username/ClaudePlayer/actions)
+[![CI](https://img.shields.io/github/actions/workflow/status/jnaranja/clawdplayspokemon/ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/jnaranja/clawdplayspokemon/actions)
 
 <br/>
 
